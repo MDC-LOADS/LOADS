@@ -1,0 +1,20 @@
+server:
+  port: ${APP_PORT:8080}
+
+iotdb:
+  host: ${IOTDB_HOST:127.0.0.1}
+  port: ${IOTDB_THRIFT_PORT:6667}
+  username: ${IOTDB_USERNAME:root}
+  password: ${IOTDB_PASSWORD:root}
+  fetchSize: ${IOTDB_FETCH_SIZE:2048}
+  connectionTimeoutMs: ${IOTDB_CONNECT_TIMEOUT:5000}
+
+metrics:
+  prometheus:
+    url: ${IOTDB_PROM_URL:http://127.0.0.1:9091/metrics}
+
+spring:
+  jackson:
+    serialization:
+      WRITE_DATES_AS_TIMESTAMPS: false
+

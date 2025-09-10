@@ -1,0 +1,27 @@
+# General
+.DS_Store
+*.log
+*.tmp
+*.swp
+*.iml
+.idea/
+.vscode/
+
+# Node/Frontend
+ced-db-loads/frontend/node_modules/
+ced-db-loads/frontend/dist/
+ced-db-loads/frontend/.vite/
+
+# Backend/Java
+ced-db-loads/backend/build/
+ced-db-loads/backend/target/
+ced-db-loads/backend/.gradle/
+
+# Local data files
+ced-db-loads/backend/nodes-data.json
+ced-db-loads/backend/monitors-data.json
+
+# OS/Env
+.env
+ced-db-loads/frontend/.env
+

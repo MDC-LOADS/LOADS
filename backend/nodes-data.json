@@ -1,0 +1,49 @@
+[ {
+  "id" : "bc0c9454-ec5c-405f-a7b0-38559b152549",
+  "type" : "cloud",
+  "name" : "2",
+  "host" : "2",
+  "port" : 2,
+  "username" : "2",
+  "password" : "2"
+}, {
+  "id" : "bdbb3796-3ae6-4252-bd2e-8595ca4d7591",
+  "type" : "edge",
+  "name" : "zcy",
+  "host" : "127.0.0.1",
+  "port" : 6667,
+  "username" : "root",
+  "password" : "root"
+}, {
+  "id" : "e19959dd-c706-4da5-bc42-13a2f738fde9",
+  "type" : "edge",
+  "name" : "mac",
+  "host" : "127.0.0.1",
+  "port" : 6667,
+  "username" : "root",
+  "password" : "root"
+}, {
+  "id" : "ed7c548a-eccb-43e6-a674-632a6e20ae89",
+  "type" : "edge",
+  "name" : "g g g",
+  "host" : "127.0.0.1",
+  "port" : 8080,
+  "username" : "root",
+  "password" : "root"
+}, {
+  "id" : "d7dbefae-9b26-4eb2-861c-b40cdf8dbe9c",
+  "type" : "cloud",
+  "name" : "1",
+  "host" : "1",
+  "port" : 1,
+  "username" : "1",
+  "password" : "1"
+}, {
+  "id" : "18bb1f17-9223-4726-95a3-f910ce96b548",
+  "type" : "edge",
+  "name" : "wer",
+  "host" : "3",
+  "port" : 3,
+  "username" : "3",
+  "password" : "3333"
+} ]

@@ -1,0 +1,191 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root {
+  height: 100%;
+}
+
+/* Brand title styling */
+.brand-title {
+  background: linear-gradient(90deg, #1677ff 0%, #52c41a 50%, #fa8c16 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  position: relative;
+  display: inline-block;
+  animation: brand-fade-in 700ms ease-out both;
+}
+.brand-title:hover {
+  filter: drop-shadow(0 0 10px rgba(22,119,255,0.35));
+}
+.brand-underline {
+  height: 6px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, rgba(22,119,255,.25), rgba(82,196,26,.25), rgba(250,140,22,.25));
+  animation: underline-slide 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes brand-fade-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes underline-slide {
+  from { transform: translateX(-6%); }
+  to { transform: translateX(6%); }
+}
+
+/* Fancy button micro-interaction */
+.fancy-btn {
+  transition: transform 180ms ease, box-shadow 180ms ease;
+  position: relative;
+  overflow: hidden;
+}
+.fancy-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+}
+.fancy-btn::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%) scale(0);
+  border-radius: 9999px;
+  background: rgba(22,119,255,0.25);
+  transition: transform 550ms ease, opacity 700ms ease;
+  opacity: 0.7;
+  pointer-events: none;
+}
+.fancy-btn:active::after {
+  transform: translate(-50%, -50%) scale(18);
+  opacity: 0;
+}
+
+/* Table row hover polish for nodes overview */
+.node-row {
+  transition: background-color 150ms ease;
+}
+.node-row:hover {
+  background-color: #fafafa !important;
+}
+
+/* Top navigation polish */
+.topbar {
+  background: #f7f9fc; /* 淡灰蓝，更柔和 */
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+  border-bottom: 1px solid #eef0f3;
+}
+.top-menu.ant-menu {
+  background: #f7f9fc; /* 与导航栏一致 */
+  border-bottom: none;
+}
+.top-menu.ant-menu-horizontal > .ant-menu-item,
+.top-menu.ant-menu-horizontal > .ant-menu-submenu {
+  padding-inline: 16px;
+}
+.top-menu .ant-menu-item,
+.top-menu .ant-menu-submenu-title {
+  background: transparent !important;
+}
+.top-menu .ant-menu-item a,
+.top-menu .ant-menu-submenu-title a {
+  color: #1f1f1f;
+}
+.top-menu .ant-menu-item:hover a,
+.top-menu .ant-menu-item-selected a,
+.top-menu .ant-menu-submenu-selected > .ant-menu-submenu-title a {
+  color: #1677ff;
+}
+.top-menu .ant-menu-item {
+  transition: transform 120ms ease, color 120ms ease;
+}
+.top-menu .ant-menu-item:hover {
+  transform: translateY(-1px);
+}
+.top-menu .ant-menu-item a {
+  position: relative;
+  color: #1f1f1f;
+}
+/* 去掉 Ant Design 导航默认的蓝色底部横线指示 */
+.top-menu.ant-menu-horizontal > .ant-menu-item::after,
+.top-menu.ant-menu-horizontal > .ant-menu-submenu::after,
+.top-menu.ant-menu-horizontal > .ant-menu-item:hover::after,
+.top-menu.ant-menu-horizontal > .ant-menu-submenu:hover::after,
+.top-menu.ant-menu-horizontal > .ant-menu-item-selected::after,
+.top-menu.ant-menu-horizontal > .ant-menu-submenu-selected::after {
+  border-bottom: none !important;
+  transform: none !important;
+}
+/* 恢复自定义彩色下划线（不影响 Ant 默认蓝线已移除） */
+.top-menu .ant-menu-item a {
+  position: relative;
+}
+.top-menu .ant-menu-item a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 2px;
+  background: linear-gradient(90deg, #1677ff, #52c41a, #fa8c16);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 180ms ease;
+}
+.top-menu .ant-menu-item:hover a::after,
+.top-menu .ant-menu-item-selected a::after {
+  transform: scaleX(1);
+}
+.top-menu .ant-menu-item:hover a,
+.top-menu .ant-menu-item-selected a {
+  color: #1677ff;
+}
+
+.brand-link {
+  color: #141414;
+  font-size: 16px;
+}
+.brand-link:hover {
+  color: #1677ff;
+}
+
+.brand-logo {
+  height: 140px;           /* 调整导航栏中 logo 高度 */
+  max-height: 140px;
+  width: auto;
+  display: block;
+  object-fit: contain;    /* 保持纵横比，防止拉伸 */
+  transition: transform 160ms ease;
+}
+.brand-link:hover .brand-logo {
+  transform: translateY(-1px) scale(1.02);
+}
+
+/* Title particle orbs */
+.brand-wrap {
+  position: relative;
+  display: inline-block;
+}
+.brand-wrap .particle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.9), rgba(22,119,255,.6));
+  filter: blur(0.3px);
+  animation: floaty 6s ease-in-out infinite;
+  opacity: 0.65;
+}
+.brand-wrap .p1 { left: -24px; top: -6px; animation-duration: 7s; }
+.brand-wrap .p2 { left: 140px; top: -10px; animation-duration: 6.2s; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.9), rgba(82,196,26,.6)); }
+.brand-wrap .p3 { left: 220px; top: 4px; animation-duration: 7.5s; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.9), rgba(250,140,22,.6)); }
+.brand-wrap .p4 { left: 80px; top: 22px; animation-duration: 8s; }
+
+@keyframes floaty {
+  0% { transform: translateY(0) translateX(0) scale(1); opacity: .7; }
+  50% { transform: translateY(-8px) translateX(6px) scale(1.08); opacity: .9; }
+  100% { transform: translateY(0) translateX(0) scale(1); opacity: .7; }
+}

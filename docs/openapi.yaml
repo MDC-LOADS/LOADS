@@ -1,0 +1,147 @@
+openapi: 3.0.3
+info:
+  title: CED DB Loads API
+  version: 0.1.0
+  description: |
+    后端 API：连接 Apache IoTDB 1.3.3，提供查询、写入、元数据、监控与健康检查。
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/query/sql:
+    post:
+      summary: 执行 IoTDB SQL 查询
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sql:
+                  type: string
+                timeoutMs:
+                  type: integer
+              required: [sql]
+            example:
+              sql: select t1,t2,t3 from root.demo.dev1 limit 100
+              timeoutMs: 5000
+      responses:
+        '200':
+          description: 列式结果
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  columns:
+                    type: array
+                    items: { type: string }
+                  types:
+                    type: array
+                    items: { type: string }
+                  rows:
+                    type: array
+                    items:
+                      type: array
+                      items: { type: string }
+                  elapsedMs:
+                    type: integer
+                  rowCount:
+                    type: integer
+  /api/write/records:
+    post:
+      summary: 批量写入记录
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                records:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      device: { type: string }
+                      timestamp: { type: integer }
+                      measurements:
+                        type: array
+                        items: { type: string }
+                      values:
+                        type: array
+                        items: { type: string }
+                    required: [device, timestamp, measurements, values]
+            example:
+              records:
+                - device: root.demo.dev1
+                  timestamp: 1719379200000
+                  measurements: [t1, t2, t3]
+                  values: ["1.23","2.34","3.45"]
+      responses:
+        '200':
+          description: 写入统计
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  written: { type: integer }
+  /api/metadata/devices:
+    get:
+      summary: 设备列表（分页/关键字）
+      parameters:
+        - in: query
+          name: kw
+          schema: { type: string }
+        - in: query
+          name: page
+          schema: { type: integer, default: 0 }
+        - in: query
+          name: size
+          schema: { type: integer, default: 20 }
+      responses:
+        '200':
+          description: 设备列表
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { type: string }
+                  page: { type: integer }
+                  size: { type: integer }
+                  total: { type: integer }
+  /api/metrics:
+    get:
+      summary: 代理 Prometheus /metrics
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string }
+        - in: query
+          name: range
+          schema: { type: string }
+      responses:
+        '200':
+          description: Prometheus 文本
+          content:
+            text/plain:
+              schema:
+                type: string
+  /api/health:
+    get:
+      summary: 健康检查（IoTDB ping）
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string }
+components: {}
+
