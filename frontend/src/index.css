@@ -189,3 +189,13 @@ html, body, #root {
   50% { transform: translateY(-8px) translateX(6px) scale(1.08); opacity: .9; }
   100% { transform: translateY(0) translateX(0) scale(1); opacity: .7; }
 }
+/* Animated pulse for current step dot */
+.ced-pulse-dot .ant-steps-icon-dot {
+  box-shadow: 0 0 0 0 rgba(22, 119, 255, 0.6);
+  animation: ced-pulse 1.6s infinite;
+}
+@keyframes ced-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(22, 119, 255, 0.6); }
+  70% { box-shadow: 0 0 0 6px rgba(22, 119, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(22, 119, 255, 0); }
+}

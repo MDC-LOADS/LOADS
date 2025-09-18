@@ -93,7 +93,13 @@ export default function NodeSidebar({ onSelect, onSubSelect, subMenu = 'node' }:
               }}
             >
               <div style={{ width: '100%' }}>
-                <a onClick={() => { setSelectedId(n.id); onSelect?.(n) }} style={{ display: 'block' }}>
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => { setSelectedId(n.id); onSelect?.(n) }}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedId(n.id); onSelect?.(n) } }}
+                  style={{ display: 'block', cursor: 'pointer' }}
+                >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, justifyContent: 'space-between' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <Badge status={statuses[n.id] ? 'success' : 'default'} />
@@ -115,7 +121,7 @@ export default function NodeSidebar({ onSelect, onSubSelect, subMenu = 'node' }:
                     </div>
                   </div>
                   <div style={{ fontSize: 12, color: statuses[n.id] ? '#8c8c8c' : '#bfbfbf', paddingLeft: 18 }}>{n.host}:{n.port}</div>
-                </a>
+                </div>
                 {selectedId === n.id && (
                   <div style={{ marginTop: 8, paddingLeft: 18 }}>
                     {subMenu === 'node' ? (

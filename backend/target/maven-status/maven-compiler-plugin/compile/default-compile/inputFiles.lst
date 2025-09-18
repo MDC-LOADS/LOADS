@@ -9,6 +9,7 @@
 /Users/spring/CED-DB-LOADS/ced-db-loads/backend/src/main/java/com/example/ceddbloads/model/Monitor.java
 /Users/spring/CED-DB-LOADS/ced-db-loads/backend/src/main/java/com/example/ceddbloads/service/RealtimeService.java
 /Users/spring/CED-DB-LOADS/ced-db-loads/backend/src/main/java/com/example/ceddbloads/controller/QueryController.java
+/Users/spring/CED-DB-LOADS/ced-db-loads/backend/src/main/java/com/example/ceddbloads/controller/ResourceCardsController.java
 /Users/spring/CED-DB-LOADS/ced-db-loads/backend/src/main/java/com/example/ceddbloads/SeedDataMain.java
 /Users/spring/CED-DB-LOADS/ced-db-loads/backend/src/main/java/com/example/ceddbloads/service/WriteService.java
 /Users/spring/CED-DB-LOADS/ced-db-loads/backend/src/main/java/com/example/ceddbloads/dto/WriteRecordsRequest.java
@@ -21,6 +22,7 @@
 /Users/spring/CED-DB-LOADS/ced-db-loads/backend/src/main/java/com/example/ceddbloads/dto/SqlQueryRequest.java
 /Users/spring/CED-DB-LOADS/ced-db-loads/backend/src/main/java/com/example/ceddbloads/advice/GlobalExceptionHandler.java
 /Users/spring/CED-DB-LOADS/ced-db-loads/backend/src/main/java/com/example/ceddbloads/config/SessionConfig.java
+/Users/spring/CED-DB-LOADS/ced-db-loads/backend/src/main/java/com/example/ceddbloads/service/ResourceCardsService.java
 /Users/spring/CED-DB-LOADS/ced-db-loads/backend/src/main/java/com/example/ceddbloads/util/IotdbDatasetUtil.java
 /Users/spring/CED-DB-LOADS/ced-db-loads/backend/src/main/java/com/example/ceddbloads/controller/WriteController.java
 /Users/spring/CED-DB-LOADS/ced-db-loads/backend/src/main/java/com/example/ceddbloads/controller/MonitorController.java

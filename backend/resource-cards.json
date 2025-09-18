@@ -1,0 +1,3 @@
+{
+  "e19959dd-c706-4da5-bc42-13a2f738fde9" : [ "scanAvgReadChunk", "memBreakdown", "schemaRegionMem", "procCpuStat", "sysCpuStat", "memUsageStat", "cpuTrend", "memTrend", "jvmThreadsLive", "sysCpuCores", "diskSpaceStat", "netPackets", "procIoRates", "procIoTrend", "netThroughputTrend" ]
+}

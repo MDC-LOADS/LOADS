@@ -15,10 +15,13 @@ com/example/ceddbloads/config/SessionConfig$SessionCallback.class
 com/example/ceddbloads/config/IotdbContext.class
 com/example/ceddbloads/service/NodeService$1.class
 com/example/ceddbloads/controller/NodeController.class
+com/example/ceddbloads/controller/ResourceCardsController.class
+com/example/ceddbloads/service/ResourceCardsService$1.class
 com/example/ceddbloads/service/RealtimeService.class
 com/example/ceddbloads/util/IotdbDatasetUtil.class
 com/example/ceddbloads/config/SessionConfig$SessionAdapter.class
 com/example/ceddbloads/config/SessionConfig$SessionManager.class
+com/example/ceddbloads/service/ResourceCardsService.class
 com/example/ceddbloads/ws/WebSocketConfig.class
 com/example/ceddbloads/CedDbLoadsApplication.class
 com/example/ceddbloads/service/QueryService.class
