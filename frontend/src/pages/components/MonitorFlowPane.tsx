@@ -2,6 +2,7 @@ import React from 'react'
 import { Button, Card, Col, Form, Input, InputNumber, Modal, Radio, Row, Space, message, Popconfirm, Tooltip, DatePicker } from 'antd'
 import TimeSeriesChart from '../../components/TimeSeriesChart'
 import { getJson, postJson } from '../../api/client'
+import { useI18n } from '../../context/LangContext'
 
 type Monitor = {
   id: string
@@ -25,6 +26,7 @@ export default function MonitorFlowPane({ nodeId }: { nodeId: string }) {
   const [hoverIdx, setHoverIdx] = React.useState<number | null>(null)
   const [simRun, setSimRun] = React.useState(false)
   const [simRemain, setSimRemain] = React.useState(0)
+  const { t } = useI18n()
 
   const load = async () => {
     setLoading(true)
@@ -32,7 +34,7 @@ export default function MonitorFlowPane({ nodeId }: { nodeId: string }) {
       const res = await getJson<{items: Monitor[]}>(`/api/monitors?nodeId=${encodeURIComponent(nodeId)}`)
       setItems(res.items || [])
     } catch (e:any) {
-      message.error(e?.message || '加载监测对象失败')
+      message.error(e?.message || t('加载监测对象失败', 'Failed to load monitor items'))
     } finally { setLoading(false) }
   }
   React.useEffect(() => { load() }, [nodeId])
@@ -56,7 +58,7 @@ export default function MonitorFlowPane({ nodeId }: { nodeId: string }) {
       form.resetFields()
     } catch (e:any) {
       if (e?.errorFields) return
-      message.error(e?.message || '添加失败')
+      message.error(e?.message || t('添加失败', 'Failed to add monitor'))
     }
   }
 
@@ -64,7 +66,7 @@ export default function MonitorFlowPane({ nodeId }: { nodeId: string }) {
     try {
       await fetch(`/api/monitors/${id}`, { method: 'DELETE' })
       setItems(prev => prev.filter(x => x.id !== id))
-    } catch { message.error('删除失败') }
+    } catch { message.error(t('删除失败', 'Delete failed')) }
   }
 
   const reorder = async (newOrder: Monitor[]) => {
@@ -106,10 +108,10 @@ export default function MonitorFlowPane({ nodeId }: { nodeId: string }) {
   return (
     <div>
       <Space style={{ marginBottom: 12 }}>
-        <Button type="primary" onClick={() => setAddOpen(true)}>添加监测对象</Button>
-        <Tooltip title={items.length ? `目标：${items[0].device}.${items[0].measurement}（1s/条，持续1分钟）` : '请先添加监测对象'}>
+        <Button type="primary" onClick={() => setAddOpen(true)}>{t('添加监测对象', 'Add monitor')}</Button>
+        <Tooltip title={items.length ? t('目标：{device}.{measurement}（1s/条，持续1分钟）', 'Target: {device}.{measurement} (1s interval, 1 min)').replace('{device}', items[0].device).replace('{measurement}', items[0].measurement) : t('请先添加监测对象', 'Add a monitor first')}>
           <Button disabled={simRun || items.length === 0} onClick={() => simulate(items[0])}>
-            {simRun ? `模拟数据流中 ${simRemain}s` : '模拟数据流（1分钟）'}
+            {simRun ? t('模拟数据流中 {sec}s', 'Simulating data flow {sec}s').replace('{sec}', String(simRemain)) : t('模拟数据流（1分钟）', 'Simulate data flow (1 min)')}
           </Button>
         </Tooltip>
       </Space>
@@ -125,8 +127,8 @@ export default function MonitorFlowPane({ nodeId }: { nodeId: string }) {
             >
               <Card title={`${m.name} · ${m.device}.${m.measurement}`} extra={
                 <Space>
-                  <Popconfirm title="删除此监测对象？" onConfirm={() => del(m.id)}>
-                    <a>删除</a>
+                  <Popconfirm title={t('删除此监测对象？', 'Delete this monitor?')} onConfirm={() => del(m.id)}>
+                    <a>{t('删除', 'Delete')}</a>
                   </Popconfirm>
                 </Space>
               }>
@@ -137,7 +139,7 @@ export default function MonitorFlowPane({ nodeId }: { nodeId: string }) {
         ))}
       </Row>
 
-      <Modal open={addOpen} onCancel={() => setAddOpen(false)} onOk={add} title="添加监测对象" okText="保存">
+      <Modal open={addOpen} onCancel={() => setAddOpen(false)} onOk={add} title={t('添加监测对象', 'Add monitor')} okText={t('保存', 'Save')}>
         <Form form={form} layout="vertical" initialValues={{ type: 'realtime', rangeMinutes: 10 }}
               onValuesChange={(chg, all) => {
                 if (chg.type) {
@@ -149,31 +151,31 @@ export default function MonitorFlowPane({ nodeId }: { nodeId: string }) {
                 }
               }}
         >
-          <Form.Item label="名称" name="name" rules={[{ required: true }]}>
-            <Input placeholder="例如：设备A-温度监测" />
+          <Form.Item label={t('名称', 'Name')} name="name" rules={[{ required: true, message: t('请输入监测名称', 'Please enter monitor name') }]}>
+            <Input placeholder={t('例如：设备A-温度监测', 'eg. DeviceA-Temperature')} />
           </Form.Item>
-          <Form.Item label="设备路径" name="device" rules={[{ required: true }]}>
+          <Form.Item label={t('设备路径', 'Device path')} name="device" rules={[{ required: true, message: t('请输入设备路径', 'Please enter device path') }]}>
             <Input placeholder="root.demo.dev1" />
           </Form.Item>
-          <Form.Item label="测点/属性" name="measurement" rules={[{ required: true }]}>
+          <Form.Item label={t('测点/属性', 'Measurement')} name="measurement" rules={[{ required: true, message: t('请输入测点或属性', 'Please enter measurement') }]}>
             <Input placeholder="t1" />
           </Form.Item>
-          <Form.Item label="方式" name="type">
+          <Form.Item label={t('方式', 'Mode')} name="type">
             <Radio.Group>
-              <Radio value="realtime">实时数据</Radio>
-              <Radio value="fixed">固定时间段</Radio>
+              <Radio value="realtime">{t('实时数据', 'Realtime')}</Radio>
+              <Radio value="fixed">{t('固定时间段', 'Fixed range')}</Radio>
             </Radio.Group>
           </Form.Item>
           {typeWatch === 'realtime' ? (
-            <Form.Item label="实时窗口（分钟）" name="rangeMinutes" rules={[{ required: true }]}>
+            <Form.Item label={t('实时窗口（分钟）', 'Realtime window (minutes)')} name="rangeMinutes" rules={[{ required: true, message: t('请输入时间窗口', 'Please enter window size') }]}>
               <InputNumber min={1} style={{ width: '100%' }} />
             </Form.Item>
           ) : (
             <>
-              <Form.Item label="开始时间" name="startMs" rules={[{ required: true }]}>
+              <Form.Item label={t('开始时间', 'Start time')} name="startMs" rules={[{ required: true, message: t('请选择开始时间', 'Please select start time') }]}>
                 <DatePicker showTime style={{ width: '100%' }} />
               </Form.Item>
-              <Form.Item label="结束时间" name="endMs" rules={[{ required: true }]}>
+              <Form.Item label={t('结束时间', 'End time')} name="endMs" rules={[{ required: true, message: t('请选择结束时间', 'Please select end time') }]}>
                 <DatePicker showTime style={{ width: '100%' }} />
               </Form.Item>
             </>

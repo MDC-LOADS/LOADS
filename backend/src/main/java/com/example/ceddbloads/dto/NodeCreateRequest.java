@@ -5,6 +5,8 @@ import javax.validation.constraints.NotNull;
 
 public class NodeCreateRequest {
     @NotBlank
+    private String clusterId;
+    @NotBlank
     private String type; // cloud | edge
     @NotBlank
     private String name;
@@ -18,6 +20,8 @@ public class NodeCreateRequest {
     private String password;
     private String promUrl;
 
+    public String getClusterId() { return clusterId; }
+    public void setClusterId(String clusterId) { this.clusterId = clusterId; }
     public String getType() { return type; }
     public void setType(String type) { this.type = type; }
     public String getName() { return name; }

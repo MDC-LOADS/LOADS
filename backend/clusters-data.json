@@ -1,0 +1,46 @@
+[ {
+  "id" : "5deff2ce-ed2d-4157-9027-fc76bd016fd4",
+  "name" : "1",
+  "type" : "cloud",
+  "nodes" : [ ]
+}, {
+  "id" : "04666076-3c9b-4317-98a2-d741f5a388b0",
+  "name" : "111",
+  "type" : "cloud",
+  "nodes" : [ {
+    "id" : "163bc0a6-dfd7-4eb6-9abc-ab0feb0fbc6d",
+    "type" : "cloud",
+    "name" : "22",
+    "host" : "2",
+    "port" : 6667,
+    "username" : "2",
+    "password" : "2",
+    "promUrl" : null,
+    "clusterId" : "04666076-3c9b-4317-98a2-d741f5a388b0"
+  }, {
+    "id" : "a5e1819a-0abe-47a6-8dbd-6b66f57e41a1",
+    "type" : "cloud",
+    "name" : "11",
+    "host" : "1",
+    "port" : 6667,
+    "username" : "1",
+    "password" : "1",
+    "promUrl" : null,
+    "clusterId" : "04666076-3c9b-4317-98a2-d741f5a388b0"
+  } ]
+}, {
+  "id" : "58eb95b5-6d67-45e8-bcc0-cbd3d9b4ee71",
+  "name" : "1",
+  "type" : "edge",
+  "nodes" : [ {
+    "id" : "69d86d3f-b60c-4f8b-bc29-2b426a163a17",
+    "type" : "edge",
+    "name" : "1",
+    "host" : "127.0.0.1",
+    "port" : 6667,
+    "username" : "root",
+    "password" : "root",
+    "promUrl" : "http://localhost:9500/metrics",
+    "clusterId" : "58eb95b5-6d67-45e8-bcc0-cbd3d9b4ee71"
+  } ]
+} ]

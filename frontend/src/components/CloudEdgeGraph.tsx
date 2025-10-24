@@ -1,25 +1,21 @@
 import React from 'react'
 import ReactECharts from 'echarts-for-react'
 import { useNodes } from '../context/NodeContext'
-
-type GNode = {
-  id: string
-  name: string
-  category: 'cloud' | 'edge'
-  x: number
-  y: number
-  symbolSize: number
-  itemStyle: { color: string; shadowBlur?: number; shadowColor?: string }
-  info: string
-  symbol?: string
-  label?: { color?: string }
-}
+import { Card, Typography } from 'antd'
+import { useI18n } from '../context/LangContext'
 
 export default function CloudEdgeGraph() {
-  const { nodes, statuses } = useNodes()
-
-  const cloudNodes = nodes.filter(n => n.type === 'cloud')
-  const edgeNodes = nodes.filter(n => n.type === 'edge')
+  const { clusters, statuses } = useNodes()
+  const { t } = useI18n()
+  const cloudClusters = React.useMemo(
+    () => clusters.filter(c => (c.type || '').toLowerCase() === 'cloud'),
+    [clusters],
+  )
+  const edgeClusters = React.useMemo(
+    () => clusters.filter(c => (c.type || '').toLowerCase() === 'edge'),
+    [clusters],
+  )
+  const hasClusters = cloudClusters.length + edgeClusters.length > 0
 
   const width = 900
   const height = 520
@@ -30,78 +26,145 @@ export default function CloudEdgeGraph() {
   const cloudColor = '#1677ff'
   const edgeColor = '#fa8c16'
 
-  const gnodes: GNode[] = []
+  type GraphNode = {
+    id: string
+    name: string
+    category: 'cloud' | 'edge'
+    x: number
+    y: number
+    symbolSize: number
+    itemStyle: { color: string; shadowBlur?: number; shadowColor?: string; borderColor?: string; borderWidth?: number }
+    label?: { color?: string }
+    info: string
+  }
+
+  const gnodes: GraphNode[] = []
   const indexMap: Record<string, number> = {}
   // 读取已拖拽保存的位置
   const saved = (() => {
-    try { return JSON.parse(localStorage.getItem('ced-graph-positions') || '{}') } catch { return {} }
+    try { return JSON.parse(localStorage.getItem('ced-graph-cluster-positions') || '{}') } catch { return {} }
   })() as Record<string, { x: number, y: number }>
 
-  for (let i = 0; i < cloudNodes.length; i++) {
-    const n = cloudNodes[i]
-    const angle = (2 * Math.PI * i) / Math.max(1, cloudNodes.length)
+  const clusterTooltip = (cluster: typeof clusters[number]) => {
+    const onlineNodes = cluster.nodes.filter(n => statuses[n.id]).length
+    const nodeLines = cluster.nodes.length
+      ? cluster.nodes
+          .map(n => {
+            const online = statuses[n.id]
+            const badge = online ? '🟢' : '⚪️'
+            const label = n.name || `${n.host}:${n.port}`
+            return `${badge} ${label}`
+          })
+          .join('<br/>')
+      : `<span style="color:rgba(255,255,255,0.7)">${t('暂无节点', 'No nodes')}</span>`
+    return [
+      `<strong>${cluster.name || t('未命名集群', 'Unnamed cluster')}</strong>`,
+      `${t('类型', 'Type')}：${cluster.type === 'edge' ? t('边集群', 'Edge cluster') : t('云集群', 'Cloud cluster')}`,
+      `${t('节点数量', 'Node count')}：${cluster.nodes.length}${cluster.nodes.length ? `（${t('在线 {count}', 'Online {count}').replace('{count}', String(onlineNodes))}）` : ''}`,
+      '',
+      `<u>${t('节点列表', 'Node list')}</u>`,
+      nodeLines,
+    ].join('<br/>')
+  }
+
+  for (let i = 0; i < cloudClusters.length; i++) {
+    const cluster = cloudClusters[i]
+    const angle = (2 * Math.PI * i) / Math.max(1, cloudClusters.length)
     let x = cx + rCloud * Math.cos(angle)
     let y = cy + rCloud * Math.sin(angle)
-    if (saved[n.id]) { x = saved[n.id].x; y = saved[n.id].y }
-    const online = !!statuses[n.id]
-    const info = `类型: 云\n名称: ${n.name}\n地址: ${n.host}:${n.port}\n状态: ${online ? '在线' : '离线'}`
-    indexMap[n.id] = gnodes.length
+    if (saved[cluster.id]) { x = saved[cluster.id].x; y = saved[cluster.id].y }
+    const totalNodes = cluster.nodes.length
+    const onlineNodes = cluster.nodes.filter(n => statuses[n.id]).length
+    const onlineRatio = totalNodes ? onlineNodes / totalNodes : 0
+    const symbolSize = 28 + totalNodes * 2
+    const info = clusterTooltip(cluster)
+    indexMap[cluster.id] = gnodes.length
     gnodes.push({
-      id: n.id,
-      name: n.name || `${n.host}:${n.port}`,
+      id: cluster.id,
+      name: cluster.name || t('云集群 {index}', 'Cloud cluster {index}').replace('{index}', String(i + 1)),
       category: 'cloud',
       x, y,
-      symbolSize: 20,
-      itemStyle: online
-        ? { color: cloudColor, shadowBlur: 10, shadowColor: 'rgba(22, 119, 255, 0.4)' }
-        : { color: cloudColor, shadowBlur: 0, borderColor: '#bfbfbf' as any, borderWidth: 1 as any } as any,
-      symbol: online ? 'circle' : 'circle',
-      label: { color: online ? '#595959' : '#bfbfbf' },
+      symbolSize: Math.min(48, symbolSize),
+      itemStyle: onlineRatio
+        ? {
+            color: cloudColor,
+            shadowBlur: 16,
+            shadowColor: `rgba(22, 119, 255, ${0.25 + onlineRatio * 0.45})`,
+          }
+        : {
+            color: '#aac8ff',
+            shadowBlur: 4,
+            shadowColor: 'rgba(170, 200, 255, 0.4)',
+            borderColor: '#d9e8ff',
+            borderWidth: 1,
+          },
+      label: { color: onlineRatio ? '#344767' : '#bfbfbf' },
       info,
     })
   }
 
-  for (let i = 0; i < edgeNodes.length; i++) {
-    const n = edgeNodes[i]
-    const angle = (2 * Math.PI * i) / Math.max(1, edgeNodes.length)
+  for (let i = 0; i < edgeClusters.length; i++) {
+    const cluster = edgeClusters[i]
+    const angle = (2 * Math.PI * i) / Math.max(1, edgeClusters.length)
     let x = cx + rEdge * Math.cos(angle)
     let y = cy + rEdge * Math.sin(angle)
-    if (saved[n.id]) { x = saved[n.id].x; y = saved[n.id].y }
-    const online = !!statuses[n.id]
-    const info = `类型: 边\n名称: ${n.name}\n地址: ${n.host}:${n.port}\n状态: ${online ? '在线' : '离线'}`
-    indexMap[n.id] = gnodes.length
+    if (saved[cluster.id]) { x = saved[cluster.id].x; y = saved[cluster.id].y }
+    const totalNodes = cluster.nodes.length
+    const onlineNodes = cluster.nodes.filter(n => statuses[n.id]).length
+    const onlineRatio = totalNodes ? onlineNodes / totalNodes : 0
+    const symbolSize = 24 + totalNodes * 1.8
+    const info = clusterTooltip(cluster)
+    indexMap[cluster.id] = gnodes.length
     gnodes.push({
-      id: n.id,
-      name: n.name || `${n.host}:${n.port}`,
+      id: cluster.id,
+      name: cluster.name || t('边集群 {index}', 'Edge cluster {index}').replace('{index}', String(i + 1)),
       category: 'edge',
       x, y,
-      symbolSize: 16,
-      itemStyle: online
-        ? { color: edgeColor, shadowBlur: 8, shadowColor: 'rgba(250, 140, 22, 0.35)' }
-        : { color: edgeColor, shadowBlur: 0, borderColor: '#bfbfbf' as any, borderWidth: 1 as any } as any,
-      symbol: online ? 'circle' : 'circle',
-      label: { color: online ? '#595959' : '#bfbfbf' },
+      symbolSize: Math.min(44, symbolSize),
+      itemStyle: onlineRatio
+        ? {
+            color: edgeColor,
+            shadowBlur: 14,
+            shadowColor: `rgba(250, 140, 22, ${0.25 + onlineRatio * 0.45})`,
+          }
+        : {
+            color: '#ffd8a6',
+            shadowBlur: 4,
+            shadowColor: 'rgba(255, 216, 166, 0.45)',
+            borderColor: '#ffe7c4',
+            borderWidth: 1,
+          },
+      label: { color: onlineRatio ? '#513015' : '#cda57d' },
       info,
     })
   }
 
   const links: { source: number; target: number }[] = []
-  if (cloudNodes.length > 0) {
-    // 每个边节点连向最近的云节点（欧式距离）
-    for (let i = 0; i < edgeNodes.length; i++) {
-      const e = edgeNodes[i]
-      const ei = indexMap[e.id]
-      let best = { dist: Number.POSITIVE_INFINITY, idx: -1 }
-      for (let j = 0; j < cloudNodes.length; j++) {
-        const c = cloudNodes[j]
-        const cj = indexMap[c.id]
+  if (cloudClusters.length > 0) {
+    for (let i = 0; i < edgeClusters.length; i++) {
+      const cluster = edgeClusters[i]
+      const ei = indexMap[cluster.id]
+      let nearest = { dist: Number.POSITIVE_INFINITY, idx: -1 }
+      for (let j = 0; j < cloudClusters.length; j++) {
+        const target = cloudClusters[j]
+        const cj = indexMap[target.id]
         const dx = (gnodes[ei].x - gnodes[cj].x)
         const dy = (gnodes[ei].y - gnodes[cj].y)
         const d2 = dx*dx + dy*dy
-        if (d2 < best.dist) best = { dist: d2, idx: cj }
+        if (d2 < nearest.dist) nearest = { dist: d2, idx: cj }
       }
-      if (best.idx >= 0) links.push({ source: ei, target: best.idx })
+      if (nearest.idx >= 0) links.push({ source: ei, target: nearest.idx })
     }
+  }
+
+  if (!hasClusters) {
+    return (
+      <Card style={{ border: 'none', background: 'rgba(248,250,255,0.9)', textAlign: 'center' }}>
+        <Typography.Text type="secondary">
+          {t('暂无集群数据，请先在“节点信息”页接入云 / 边节点。', 'No cluster data yet. Please connect cloud/edge nodes in Node Info first.')}
+        </Typography.Text>
+      </Card>
+    )
   }
 
   const option: echarts.EChartsOption = {
@@ -131,11 +194,11 @@ export default function CloudEdgeGraph() {
         label: { show: true, position: 'right', color: '#595959', fontSize: 12 },
         data: gnodes.map(n => ({ ...n, category: n.category === 'cloud' ? 0 : 1, draggable: true })),
         categories: [
-          { name: '云', itemStyle: { color: cloudColor } },
-          { name: '边', itemStyle: { color: edgeColor } },
+          { name: t('云集群', 'Cloud cluster'), itemStyle: { color: cloudColor } },
+          { name: t('边集群', 'Edge cluster'), itemStyle: { color: edgeColor } },
         ],
         links,
-        lineStyle: { color: '#bfbfbf', width: 1, curveness: 0.15 },
+        lineStyle: { color: 'rgba(22, 119, 255, 0.25)', width: 1.2, curveness: 0.16 },
         edgeSymbol: ['none', 'arrow'],
         edgeSymbolSize: 8,
         // 只高亮节点本身，不联动边
@@ -146,11 +209,27 @@ export default function CloudEdgeGraph() {
       // 背景两层虚线圆环，更美观
       { type: 'circle', shape: { cx, cy, r: rCloud }, style: { stroke: '#bae0ff', fill: 'none', lineDash: [5, 5] } },
       { type: 'circle', shape: { cx, cy, r: rEdge }, style: { stroke: '#ffd591', fill: 'none', lineDash: [6, 6] } },
+      {
+        type: 'text',
+        style: {
+          text: t('云集群', 'Cloud cluster'),
+          x: cx - 38,
+          y: cy - rCloud - 32,
+          fill: 'rgba(22, 119, 255, 0.8)',
+          fontSize: 14,
+        },
+      },
+      {
+        type: 'text',
+        style: {
+          text: t('边集群', 'Edge cluster'),
+          x: cx - 38,
+          y: cy - rEdge - 36,
+          fill: 'rgba(250, 140, 22, 0.78)',
+          fontSize: 14,
+        },
+      },
     ],
-  }
-
-  if (!nodes.length) {
-    return <div className="text-gray-500">暂无节点，请先在“节点信息”或“资源监控”中新增节点。</div>
   }
 
   // 自定义图例 hover 高亮控制
@@ -170,19 +249,31 @@ export default function CloudEdgeGraph() {
     // 结束拖拽时保存节点位置
     dragend: (params: any) => {
       try {
-        const savedRaw = localStorage.getItem('ced-graph-positions')
+        const savedRaw = localStorage.getItem('ced-graph-cluster-positions')
         const map = savedRaw ? JSON.parse(savedRaw) : {}
         map[params.data.id] = { x: params.data.x, y: params.data.y }
-        localStorage.setItem('ced-graph-positions', JSON.stringify(map))
+        localStorage.setItem('ced-graph-cluster-positions', JSON.stringify(map))
       } catch {}
     },
   }
 
   return (
-    <div>
-      <div style={{ display: 'flex', gap: 12, marginBottom: 8 }}>
-        <span onMouseEnter={() => onHighlight('cloud')} onMouseLeave={() => onHighlight(null)} style={{ cursor:'pointer', color: cloudColor, fontWeight: 500 }}>● 云</span>
-        <span onMouseEnter={() => onHighlight('edge')} onMouseLeave={() => onHighlight(null)} style={{ cursor:'pointer', color: edgeColor, fontWeight: 500 }}>● 边</span>
+    <div className="coexec-graph-wrapper">
+      <div className="coexec-graph-legend">
+        <span
+          onMouseEnter={() => onHighlight('cloud')}
+          onMouseLeave={() => onHighlight(null)}
+          style={{ color: cloudColor }}
+        >
+          {t('云集群 · {count}', 'Cloud clusters · {count}').replace('{count}', String(cloudClusters.length))}
+        </span>
+        <span
+          onMouseEnter={() => onHighlight('edge')}
+          onMouseLeave={() => onHighlight(null)}
+          style={{ color: edgeColor }}
+        >
+          {t('边集群 · {count}', 'Edge clusters · {count}').replace('{count}', String(edgeClusters.length))}
+        </span>
       </div>
       <ReactECharts ref={chartRef} option={option} style={{ height }} notMerge onEvents={onEvents} />
     </div>

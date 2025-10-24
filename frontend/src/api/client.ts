@@ -39,3 +39,21 @@ export async function getJson<T>(path: string): Promise<T> {
   if (!res.ok) throw new Error(await res.text())
   return res.json()
 }
+
+export async function putJson<T>(path: string, body: any): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getIotdbHeaders() },
+    body: JSON.stringify(body),
+  })
+  if (!res.ok) throw new Error(await res.text())
+  return res.json()
+}
+
+export async function deleteJson(path: string): Promise<void> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: 'DELETE',
+    headers: { ...getIotdbHeaders() },
+  })
+  if (!res.ok) throw new Error(await res.text())
+}

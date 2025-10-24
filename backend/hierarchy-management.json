@@ -1,0 +1,16 @@
+{
+  "enabled" : false,
+  "intervalSeconds" : 300,
+  "updatedAt" : "2025-10-21T14:27:16.358672Z",
+  "pairs" : [ {
+    "id" : "32aff101-7bec-44a2-b25d-f0914bf9a713",
+    "cloudClusterId" : "04666076-3c9b-4317-98a2-d741f5a388b0",
+    "edgeClusterId" : "58eb95b5-6d67-45e8-bcc0-cbd3d9b4ee71",
+    "nodeMappings" : [ {
+      "cloudNodeId" : "163bc0a6-dfd7-4eb6-9abc-ab0feb0fbc6d",
+      "edgeNodeId" : "69d86d3f-b60c-4f8b-bc29-2b426a163a17"
+    } ],
+    "createdAt" : "2025-10-21T14:21:09.059708Z",
+    "updatedAt" : "2025-10-21T14:21:09.059823Z"
+  } ]
+}

@@ -53,9 +53,11 @@ public class NodeController {
 
     @PostMapping(path = "/reorder", consumes = MediaType.APPLICATION_JSON_VALUE)
     public Map<String, Object> reorder(@RequestBody Map<String, Object> body) {
+        String clusterId = body.get("clusterId") == null ? null : String.valueOf(body.get("clusterId"));
         @SuppressWarnings("unchecked") List<String> ids = (List<String>) body.getOrDefault("ids", List.of());
-        @SuppressWarnings("unchecked") Map<String, String> typeChanges = (Map<String, String>) body.get("typeChanges");
-        nodeService.reorder(ids, typeChanges);
+        if (clusterId != null && !clusterId.isEmpty()) {
+            nodeService.reorderNodes(clusterId, ids);
+        }
         Map<String, Object> m = new HashMap<>();
         m.put("ok", true);
         return m;

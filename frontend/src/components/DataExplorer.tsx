@@ -2,6 +2,7 @@ import { Card, Col, Row, Table, Tree, Typography, Space, Select, InputNumber, Bu
 import React from 'react'
 import { DatabaseOutlined, AppstoreOutlined, DotChartOutlined } from '@ant-design/icons'
 import { postJson } from '../api/client'
+import { useI18n } from '../context/LangContext'
 
 type SqlResp = { columns: string[]; rows: string[][] }
 
@@ -9,6 +10,7 @@ type DevicesByDb = Record<string, string[]>
 type MeasuresByDev = Record<string, string[]>
 
 export default function DataExplorer({ nodeLabel }: { nodeLabel?: string }) {
+  const { t } = useI18n()
   const [dbs, setDbs] = React.useState<string[]>([])
   const [devicesByDb, setDevicesByDb] = React.useState<DevicesByDb>({})
   const [measuresByDev, setMeasuresByDev] = React.useState<MeasuresByDev>({})
@@ -91,7 +93,7 @@ export default function DataExplorer({ nodeLabel }: { nodeLabel?: string }) {
       setColumns(r.columns)
       setRows(r.rows)
     } catch (e:any) {
-      message.error(typeof e?.message === 'string' ? e.message : '查询失败')
+      message.error(typeof e?.message === 'string' ? e.message : t('查询失败','Failed to query'))
       setRows([])
     }
   }
@@ -113,7 +115,7 @@ export default function DataExplorer({ nodeLabel }: { nodeLabel?: string }) {
   return (
     <Row gutter={16}>
       <Col span={7}>
-        <Card title={nodeLabel ? `数据管理（${nodeLabel}）` : '数据管理'}>
+        <Card title={nodeLabel ? `${t('数据管理','Data Management')}`: t('数据管理','Data Management')}>
           <Tree
             treeData={treeData as any}
             onSelect={onSelectTree}
@@ -128,21 +130,21 @@ export default function DataExplorer({ nodeLabel }: { nodeLabel?: string }) {
         </Card>
       </Col>
       <Col span={16}>
-        <Card title={curDev && curMea ? `属性数据（${curDev}.${curMea}）` : '属性数据'}>
-          <Space style={{ marginBottom: 8 }}>
-            <span>时间范围</span>
+        <Card title={curDev && curMea ? `${t('属性数据','Tags Data')} (${curDev}.${curMea})` : t('属性数据','Tags Data')}>
+          <Space style={{ display: 'flex',alignItems: 'center',gap: 8,flexWrap: 'nowrap',whiteSpace: 'nowrap',marginBottom: 3 }}>
+            <span>{t('时间范围','Time Range')}</span>
             <Select value={range} onChange={setRange} style={{ width: 120 }}
-                    options={[{value:'10m',label:'10分钟'},{value:'1h',label:'1小时'},{value:'24h',label:'24小时'}]} />
-            <span>自定义(分钟)</span>
-            <InputNumber min={1} value={customMin ?? undefined} onChange={(v)=>setCustomMin(v ?? null)} style={{ width: 120 }} />
-            <Button type="primary" disabled={!curDev || !curMea} onClick={() => fetchMeaData(curDev!, curMea!)}>查询</Button>
-            <Button disabled={!rows.length} onClick={() => exportCsv(columns, rows)}>导出 CSV</Button>
+                    options={[{value:'10m',label:t('10分钟','10 min')},{value:'1h',label:t('1小时','1 h')},{value:'24h',label:t('24小时','24 h')}]} />
+            <span>{t('自定义(分钟)','Custom (min)')}</span>
+            <InputNumber min={1} value={customMin ?? undefined} onChange={(v)=>setCustomMin(v ?? null)} style={{ width: 110 }} />
+            <Button type="primary" disabled={!curDev || !curMea} onClick={() => fetchMeaData(curDev!, curMea!)}>{t('查询','Query')}</Button>
+            <Button disabled={!rows.length} onClick={() => exportCsv(columns, rows)}>{t('导出 CSV','Export CSV')}</Button>
           </Space>
           {rows.length ? (
             <Table size="small" pagination={{ pageSize: 20, showSizeChanger: true }}
                    columns={columns.map((c,i) => ({ title: c, dataIndex: i })) as any}
                    dataSource={rows.map((r,i) => ({ key: i, ...Object.fromEntries(r.map((v,idx)=>[idx,v])) })) as any} />
-          ) : <Typography.Text type="secondary">请选择测点并点击查询</Typography.Text>}
+          ) : <Typography.Text type="secondary">{t('请选择测点并点击查询','Please select a measuring point and click Query')}</Typography.Text>}
         </Card>
       </Col>
     </Row>

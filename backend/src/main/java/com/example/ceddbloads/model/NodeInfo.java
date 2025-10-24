@@ -9,6 +9,7 @@ public class NodeInfo {
     private String username;
     private String password;
     private String promUrl; // optional Prometheus metrics endpoint
+    private String clusterId;
 
     public String getId() { return id; }
     public void setId(String id) { this.id = id; }
@@ -26,4 +27,6 @@ public class NodeInfo {
     public void setPassword(String password) { this.password = password; }
     public String getPromUrl() { return promUrl; }
     public void setPromUrl(String promUrl) { this.promUrl = promUrl; }
+    public String getClusterId() { return clusterId; }
+    public void setClusterId(String clusterId) { this.clusterId = clusterId; }
 }
