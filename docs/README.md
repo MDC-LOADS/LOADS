@@ -8,7 +8,6 @@
 - 脚本：`scripts/`（`dev-backend.sh`、`dev-frontend.sh`、`seed-data.sh`）
 - 文档：`docs/`（`README.md`、`openapi.yaml`）
 
-> 命名规范已严格使用：ced-db-loads / ced-db-loads-backend / ced-db-loads-frontend / com.example.ceddbloads / CED DB Loads。
 
 ## 目录结构
 
